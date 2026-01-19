@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rastreamento Personalizado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: Poppins, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+}
+body {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+background: radial-gradient(circle at top left, #1f2937, #020617 55%, #111827);
+color: #f9fafb;
+padding: 24px;
+}
+.tracking-shell {
+position: relative;
+max-width: 960px;
+width: 100%;
+display: grid;
+grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.9fr);
+gap: 32px;
+padding: 28px;
+border-radius: 24px;
+background: linear-gradient(145deg, rgba(15,23,42,0.95), rgba(15,23,42,0.88));
+box-shadow: 0 40px 80px rgba(0,0,0,0.65);
+backdrop-filter: blur(18px);
+border: 1px solid rgba(148,163,184,0.25);
+}
+.accent-orbit {
+position: absolute;
+inset: -1px;
+border-radius: inherit;
+pointer-events: none;
+background: conic-gradient(from 140deg, rgba(59,130,246,0.12), rgba(236,72,153,0.16), rgba(56,189,248,0.14), rgba(59,130,246,0.12));
+opacity: 0.7;
+mask-image: radial-gradient(circle at top, transparent 55%, black 75%);
+z-index: -1;
+}
+.left-pane {
+display: flex;
+flex-direction: column;
+gap: 24px;
+}
+.header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 16px;
+}
+.title-block {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.title-label {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+padding: 4px 10px;
+border-radius: 999px;
+background: rgba(15,118,246,0.16);
+color: #dbeafe;
+font-size: 11px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+}
+.title-label-dot {
+width: 9px;
+height: 9px;
+border-radius: 999px;
+background: radial-gradient(circle at 30% 30%, #22c55e, #15803d);
+box-shadow: 0 0 0 4px rgba(34,197,94,0.25);
+}
+.title-main {
+font-size: 26px;
+line-height: 1.15;
+font-weight: 600;
+letter-spacing: 0.02em;
+}
+.title-sub {
+font-size: 13px;
+color: #9ca3af;
+max-width: 420px;
+}
+.brand-mark {
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+gap: 6px;
+}
+.brand-logo {
+width: 42px;
+height: 42px;
+border-radius: 16px;
+background: radial-gradient(circle at 30% 20%, #fbbf24, #f97316, #db2777);
+display: flex;
+align-items: center;
+justify-content: center;
+color: #0b1120;
+font-weight: 700;
+font-size: 20px;
+box-shadow: 0 16px 32px rgba(0,0,0,0.7);
+}
+.brand-text {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 0.16em;
+color: #6b7280;
+}
+.form-shell {
+margin-top: 4px;
+display: flex;
+flex-direction: column;
+gap: 16px;
+padding: 18px 18px 16px;
+border-radius: 20px;
+background: radial-gradient(circle at top left, rgba(15,23,42,0.9), rgba(15,23,42,0.96));
+border: 1px solid rgba(31,41,55,0.9);
+box-shadow: inset 0 0 0 1px rgba(148,163,184,0.16);
+}
+.form-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 16px;
+}
+.form-field {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.form-label-row {
+display: flex;
+justify-content: space-between;
+align-items: baseline;
+gap: 8px;
+font-size: 12px;
+color: #e5e7eb;
+}
+.form-label {
+font-weight: 500;
+}
+.form-hint {
+font-size: 11px;
+color: #9ca3af;
+}
+.input-shell {
+position: relative;
+border-radius: 14px;
+border: 1px solid rgba(55,65,81,0.9);
+background: radial-gradient(circle at top left, rgba(15,23,42,0.98), rgba(15,23,42,0.92));
+box-shadow: 0 10px 25px rgba(15,23,42,0.9);
+display: flex;
+align-items: center;
+overflow: hidden;
+}
+.input-shell:focus-within {
+border-color: rgba(59,130,246,0.9);
+box-shadow: 0 0 0 1px rgba(59,130,246,0.3), 0 16px 32px rgba(15,23,42,0.95);
+}
+.input-prefix {
+padding: 10px 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-right: 1px solid rgba(31,41,55,1);
+font-size: 12px;
+color: #9ca3af;
+background: radial-gradient(circle at top left, rgba(15,23,42,1), rgba(17,24,39,1));
+}
+.input-control {
+flex: 1;
+border: none;
+outline: none;
+background: transparent;
+color: #f9fafb;
+padding: 10px 12px;
+font-size: 13px;
+}
+.input-control::placeholder {
+color: #6b7280;
+}
+.input-addon {
+padding: 8px 11px;
+font-size: 11px;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+border-left: 1px solid rgba(31,41,55,1);
+color: #9ca3af;
+background: radial-gradient(circle at bottom right, rgba(15,23,42,1), rgba(17,24,39,1));
+}
+.code-extras {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 10px;
+margin-top: 2px;
+}
+.code-pattern {
+font-size: 11px;
+color: #9ca3af;
+}
+.generate-button {
+border: none;
+outline: none;
+border-radius: 999px;
+padding: 6px 12px;
+font-size: 11px;
+font-weight: 500;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+cursor: pointer;
+background: radial-gradient(circle at 30% 20%, #22c55e, #16a34a);
+color: #022c22;
+box-shadow: 0 10px 20px rgba(22,163,74,0.35);
+}
+.generate-button:active {
+transform: translateY(1px);
+box-shadow: 0 6px 14px rgba(22,163,74,0.45);
+}
+.divider-row {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 11px;
+color: #6b7280;
+}
+.divider-line {
+flex: 1;
+height: 1px;
+background: linear-gradient(to right, transparent, rgba(55,65,81,0.9), transparent);
+}
+.actions-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+margin-top: 4px;
+}
+.status-pill {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+padding: 6px 11px;
+border-radius: 999px;
+background: rgba(15,23,42,0.9);
+border: 1px solid rgba(55,65,81,1);
+font-size: 11px;
+color: #9ca3af;
+}
+.status-dot {
+width: 8px;
+height: 8px;
+border-radius: 999px;
+background: radial-gradient(circle at 30% 20%, #38bdf8, #0ea5e9);
+box-shadow: 0 0 8px rgba(56,189,248,0.8);
+}
+.submit-button {
+border: none;
+outline: none;
+padding: 10px 20px;
+border-radius: 999px;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+cursor: pointer;
+background-image: linear-gradient(135deg, #60a5fa, #a855f7, #ec4899);
+color: #f9fafb;
+font-size: 13px;
+font-weight: 600;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+box-shadow: 0 18px 36px rgba(59,130,246,0.5);
+}
+.submit-button:active {
+transform: translateY(1px);
+box-shadow: 0 10px 22px rgba(79,70,229,0.7);
+}
+.submit-icon {
+font-size: 15px;
+}
+.footer-hints {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+margin-top: 2px;
+font-size: 11px;
+color: #6b7280;
+}
+.footer-chip-row {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+}
+.chip {
+padding: 4px 8px;
+border-radius: 999px;
+border: 1px solid rgba(55,65,81,1);
+background: rgba(15,23,42,0.9);
+font-size: 10px;
+color: #9ca3af;
+}
+.right-pane {
+border-radius: 20px;
+background: radial-gradient(circle at top left, rgba(15,23,42,0.96), rgba(15,23,42,0.92));
+border: 1px solid rgba(31,41,55,1);
+box-shadow: 0 18px 40px rgba(15,23,42,0.95);
+padding: 18px 16px 16px;
+display: flex;
+flex-direction: column;
+gap: 18px;
+}
+.summary-head {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+}
+.summary-title {
+font-size: 13px;
+font-weight: 500;
+color: #e5e7eb;
+}
+.summary-tag {
+font-size: 11px;
+padding: 4px 10px;
+border-radius: 999px;
+background: rgba(15,23,42,1);
+border: 1px solid rgba(55,65,81,1);
+color: #9ca3af;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+}
+.summary-tag-dot {
+width: 6px;
+height: 6px;
+border-radius: 999px;
+background: linear-gradient(135deg, #22c55e, #a3e635);
+}
+.summary-body {
+display: flex;
+flex-direction: column;
+gap: 10px;
+font-size: 12px;
+color: #9ca3af;
+}
+.summary-list {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.summary-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+padding: 6px 8px;
+border-radius: 10px;
+background: rgba(15,23,42,0.96);
+border: 1px solid rgba(31,41,55,1);
+}
+.summary-label {
+font-size: 11px;
+color: #6b7280;
+}
+.summary-value {
+font-size: 12px;
+color: #e5e7eb;
+max-width: 60%;
+text-align: right;
+}
+.qr-shell {
+margin-top: 4px;
+border-radius: 18px;
+background: radial-gradient(circle at top left, #020617, #020617 40%, #0b1120 70%);
+border: 1px solid rgba(55,65,81,1);
+padding: 14px 10px 12px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+align-items: center;
+}
+.qr-label-row {
+display: flex;
+justify-content: space-between;
+width: 100%;
+align-items: center;
+font-size: 11px;
+color: #6b7280;
+padding: 0 4px;
+}
+.qr-status-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 4px 8px;
+border-radius: 999px;
+border: 1px solid rgba(55,65,81,1);
+background: rgba(15,23,42,1);
+}
+.qr-status-dot {
+width: 7px;
+height: 7px;
+border-radius: 999px;
+background: linear-gradient(135deg, #f97316, #ea580c);
+}
+.qr-box {
+width: 200px;
+height: 200px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 18px;
+background: radial-gradient(circle at top left, #020617, #020617 50%, #020617);
+border: 1px solid rgba(31,41,55,1);
+box-shadow: 0 18px 40px rgba(0,0,0,0.9);
+}
+.qr-placeholder {
+font-size: 11px;
+color: #4b5563;
+text-align: center;
+padding: 0 10px;
+}
+.qr-meta {
+width: 100%;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+font-size: 10px;
+color: #6b7280;
+padding: 0 4px;
+}
+.qr-meta-strong {
+color: #e5e7eb;
+}
+.error-banner {
+margin-top: 4px;
+border-radius: 12px;
+padding: 6px 10px;
+background: rgba(127,29,29,0.85);
+border: 1px solid rgba(248,113,113,0.7);
+color: #fee2e2;
+font-size: 11px;
+display: none;
+}
+@media (max-width: 840px) {
+.tracking-shell {
+grid-template-columns: minmax(0, 1fr);
+}
+}
+@media (max-width: 640px) {
+.tracking-shell {
+padding: 20px 16px;
+}
+.form-grid {
+grid-template-columns: minmax(0, 1fr);
+}
+.actions-row {
+flex-direction: column-reverse;
+align-items: stretch;
+}
+.submit-button {
+justify-content: center;
+width: 100%;
+}
+.status-pill {
+justify-content: center;
+width: 100%;
+}
+.right-pane {
+padding: 16px 14px 14px;
+}
+.qr-box {
+width: 180px;
+height: 180px;
+}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<main class="tracking-shell">
+<div class="accent-orbit"></div>
+<section class="left-pane">
+<header class="header">
+<div class="title-block">
+<div class="title-label">
+<span class="title-label-dot"></span>
+<span>Portal de rastreio</span>
+</div>
+<h1 class="title-main">Acompanhe seu pedido com um QR code exclusivo</h1>
+<p class="title-sub">Preencha seus dados, gere o código de rastreio e receba um QR code pronto para compartilhar.</p>
+</div>
+<div class="brand-mark">
+<div class="brand-logo">R</div>
+<div class="brand-text">Rastreamento Premium</div>
+</div>
+</header>
+<form id="tracking-form" class="form-shell">
+<div class="form-grid">
+<div class="form-field">
+<div class="form-label-row">
+<span class="form-label">Nome completo</span>
+<span class="form-hint">Quem vai acompanhar o pedido</span>
+</div>
+<div class="input-shell">
+<div class="input-prefix">Nome</div>
+<input id="nome" class="input-control" type="text" placeholder="Digite seu nome" autocomplete="name" required>
+</div>
+</div>
+<div class="form-field">
+<div class="form-label-row">
+<span class="form-label">Endereço</span>
+<span class="form-hint">Rua, número e complemento</span>
+</div>
+<div class="input-shell">
+<div class="input-prefix">Endereço</div>
+<input id="endereco" class="input-control" type="text" placeholder="Av. Exemplo, 123 - Centro" autocomplete="street-address" required>
+</div>
+</div>
+<div class="form-field">
+<div class="form-label-row">
+<span class="form-label">Código de rastreio</span>
+<span class="form-hint">7 dígitos + 2 letras</span>
+</div>
+<div class="input-shell">
+<div class="input-prefix">Código</div>
+<input id="codigo" class="input-control" type="text" placeholder="1234567AB" maxlength="9" required>
+<div class="input-addon">Rastreamento</div>
+</div>
+<div class="code-extras">
+<span class="code-pattern">Formato esperado: 7 números seguidos de 2 letras (ex: 1234567AB)</span>
+<button type="button" id="btn-gerar-codigo" class="generate-button">
+<span>Gerar código</span>
+</button>
+</div>
+</div>
+</div>
+<div id="error-banner" class="error-banner"></div>
+<div class="divider-row">
+<div class="divider-line"></div>
+<span>Detalhes do QR code</span>
+<div class="divider-line"></div>
+</div>
+<div class="actions-row">
+<div class="status-pill">
+<span class="status-dot"></span>
+<span id="status-text">Pronto para gerar seu QR code</span>
+</div>
+<button type="submit" class="submit-button">
+<span>Gerar QR code</span>
+<span class="submit-icon">➜</span>
+</button>
+</div>
+<div class="footer-hints">
+<div class="footer-chip-row">
+<div class="chip">QR code exclusivo por combinação de dados</div>
+div class="chip">Ideal para impressão ou envio digital</div>
+</div>
+<span>Seus dados não são salvos neste dispositivo.</span>
+</div>
+</form>
+</section>
+<aside class="right-pane">
+<div class="summary-head">
+<div>
+<p class="summary-title">Resumo do rastreio</p>
+<p class="summary-body">Confira as informações que serão codificadas no seu QR code.</p>
+</div>
+<div class="summary-tag">
+<span class="summary-tag-dot"></span>
+<span>QR dinâmico local</span>
+</div>
+</div>
+<div class="summary-list">
+<div class="summary-item">
+<span class="summary-label">Nome</span>
+<span id="resumo-nome" class="summary-value">—</span>
+</div>
+<div class="summary-item">
+<span class="summary-label">Endereço</span>
+span id="resumo-endereco" class="summary-value">—</span>
+</div>
+<div class="summary-item">
+<span class="summary-label">Código</span>
+<span id="resumo-codigo" class="summary-value">—</span>
+</div>
+</div>
+<div class="qr-shell">
+<div class="qr-label-row">
+<span>Pré-visualização do QR code</span>
+div class="qr-status-pill">
+<span class="qr-status-dot"></span>
+<span id="qr-status-text">Aguardando geração</span>
+</div>
+</div>
+div id="qr-box" class="qr-box">
+<div class="qr-placeholder">Seu QR code aparecerá aqui assim que você gerar o código.</div>
+</div>
+<div class="qr-meta">
+span class="qr-meta-strong">Validade:</span>
+<span>Vinculado aos dados digitados neste formulário</span>
+</div>
+</div>
+</aside>
+</main>
+<script>
+(function () {
+var form = document.getElementById("tracking-form");
+var nomeInput = document.getElementById("nome");
+var enderecoInput = document.getElementById("endereco");
+var codigoInput = document.getElementById("codigo");
+var resumoNome = document.getElementById("resumo-nome");
+var resumoEndereco = document.getElementById("resumo-endereco");
+var resumoCodigo = document.getElementById("resumo-codigo");
+var statusText = document.getElementById("status-text");
+var qrStatusText = document.getElementById("qr-status-text");
+var errorBanner = document.getElementById("error-banner");
+var qrBox = document.getElementById("qr-box");
+var gerarCodigoButton = document.getElementById("btn-gerar-codigo");
+var qrInstance = null;
+function limparErro() {
+errorBanner.style.display = "none";
+errorBanner.textContent = "";
+}
+function mostrarErro(mensagem) {
+errorBanner.textContent = mensagem;
+errorBanner.style.display = "block";
+}
+function atualizarResumo() {
+var nome = nomeInput.value.trim();
+var endereco = enderecoInput.value.trim();
+var codigo = codigoInput.value.trim().toUpperCase();
+resumoNome.textContent = nome || "—";
+resumoEndereco.textContent = endereco || "—";
+resumoCodigo.textContent = codigo || "—";
+}
+function gerarCodigoAleatorio() {
+var numeros = "";
+for (var i = 0; i < 7; i += 1) {
+numeros += Math.floor(Math.random() * 10).toString();
+}
+var letras = "";
+var alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+for (var j = 0; j < 2; j += 1) {
+letras += alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+}
+return numeros + letras;
+}
+function validarCodigo(valor) {
+return /^[0-9]{7}[A-Za-z]{2}$/.test(valor);
+}
+function resetarQrBox() {
+qrBox.innerHTML = "";
+var placeholder = document.createElement("div");
+placeholder.className = "qr-placeholder";
+placeholder.textContent = "Seu QR code aparecerá aqui assim que você gerar o código.";
+qrBox.appendChild(placeholder);
+qrInstance = null;
+}
+function gerarQr() {
+var nome = nomeInput.value.trim();
+var endereco = enderecoInput.value.trim();
+var codigo = codigoInput.value.trim().toUpperCase();
+limparErro();
+if (!nome || !endereco || !codigo) {
+mostrarErro("Preencha todos os campos para gerar o QR code.");
+statusText.textContent = "Campos obrigatórios pendentes";
+qrStatusText.textContent = "Aguardando dados completos";
+resetarQrBox();
+return;
+}
+if (!validarCodigo(codigo)) {
+mostrarErro("O código deve seguir o padrão 7 números seguidos de 2 letras, por exemplo: 1234567AB.");
+statusText.textContent = "Código de rastreio em formato inválido";
+qrStatusText.textContent = "Corrija o código para continuar";
+resetarQrBox();
+return;
+}
+atualizarResumo();
+var payload = JSON.stringify({
+nome: nome,
+endereco: endereco,
+codigo: codigo
+});
+qrBox.innerHTML = "";
+qrInstance = new QRCode(qrBox, {
+text: payload,
+width: 200,
+height: 200,
+colorDark: "#e5e7eb",
+colorLight: "#020617",
+correctLevel: QRCode.CorrectLevel.H
+});
+statusText.textContent = "QR code gerado com sucesso";
+qrStatusText.textContent = "Pronto para salvar ou compartilhar";
+}
+nomeInput.addEventListener("input", atualizarResumo);
+enderecoInput.addEventListener("input", atualizarResumo);
+codigoInput.addEventListener("input", function () {
+codigoInput.value = codigoInput.value.toUpperCase();
+atualizarResumo();
+limparErro();
+statusText.textContent = "Pronto para gerar seu QR code";
+qrStatusText.textContent = "Aguardando geração";
+});
+form.addEventListener("submit", function (event) {
+event.preventDefault();
+gerarQr();
+});
+gerarCodigoButton.addEventListener("click", function () {
+var codigo = gerarCodigoAleatorio();
+codigoInput.value = codigo;
+atualizarResumo();
+limparErro();
+statusText.textContent = "Código gerado, revise e confirme";
+qrStatusText.textContent = "Clique em gerar QR code";
+resetarQrBox();
+});
+resetarQrBox();
+})();
+</script>
+</body>
+</html>
+
